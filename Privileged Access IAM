@@ -1,0 +1,36 @@
+# First, we have to connect to Azure AD for all the details 
+Connect-AzureAD
+
+# Now we can access privileged roles
+$privRoles = @(
+    "Global Administrator",
+    "User Administrator",
+    "SharePoint Administrator",
+    "Security Administrator",
+    "Exchange Administrator"
+)
+
+# Fetching users
+$users = Get-AzureADUser -All $true
+$report = @()
+
+foreach ($user in $users) {
+    $roles = Get-AzureADUserAppRoleAssignment -ObjectId $user.ObjectId |
+             Select-Object -ExpandProperty ResourceDisplayName
+
+    $isPrivileged = $roles | Where-Object { $_ -in $privRoles }
+
+# We can pull all the details related to the employee using a wildcard or just specific details mentioned below
+    if ($isPrivileged) {
+        $report += [PSCustomObject]@{
+            User           = $user.DisplayName
+            Employee ID    = $user.EmployeeID
+            Department     = $user.Department
+            Email          = $user.Mail
+            Roles          = ($roles -join ", ")
+            AccountEnabled = $user.AccountEnabled
+        }
+    }
+}
+
+$report | Export-Csv "Privilege_Audit_Report.csv" -NoTypeInformation
