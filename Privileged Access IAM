@@ -20,7 +20,7 @@ foreach ($user in $users) {
 
     $isPrivileged = $roles | Where-Object { $_ -in $privRoles }
 
-# We can pull all the details related to the employee using a wildcard or just specific details mentioned below
+# We can pull some specific details as below
     if ($isPrivileged) {
         $report += [PSCustomObject]@{
             User           = $user.DisplayName
